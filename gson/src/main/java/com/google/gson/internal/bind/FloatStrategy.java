@@ -3,7 +3,7 @@ package com.google.gson.internal.bind;
 import com.google.gson.stream.JsonReader;
 import java.io.IOException;
 
-public final class FloatStrategy implements FloatingPointStrategy {
+public class FloatStrategy implements FloatingPointStrategy {
 
   @Override
   public Number read(JsonReader in) throws IOException {
