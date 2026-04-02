@@ -59,10 +59,10 @@ import java.util.concurrent.ConcurrentMap;
  * <p>Here is an example of how Gson is used for a simple Class:
  *
  * <pre>
- * Gson gson = new Gson(); // Or use new GsonBuilder().create();
+ * Gson gson = new Gson();  Or use new GsonBuilder().create();
  * MyType target = new MyType();
- * String json = gson.toJson(target); // serializes target to JSON
- * MyType target2 = gson.fromJson(json, MyType.class); // deserializes json into target2
+ * String json = gson.toJson(target);  serializes target to JSON
+ * MyType target2 = gson.fromJson(json, MyType.class);  deserializes json into target2
  * </pre>
  *
  * <p>If the type of the object that you are converting is a {@code ParameterizedType} (i.e. has at
@@ -78,11 +78,11 @@ import java.util.concurrent.ConcurrentMap;
  * target.add(new MyType(1, "abc"));
  *
  * Gson gson = new Gson();
- * // For serialization you normally do not have to specify the type, Gson will use
- * // the runtime type of the objects, however you can also specify it explicitly
+ *  For serialization you normally do not have to specify the type, Gson will use
+ *  the runtime type of the objects, however you can also specify it explicitly
  * String json = gson.toJson(target, listType.getType());
  *
- * // But for deserialization you have to specify the type
+ *  But for deserialization you have to specify the type
  * List&lt;MyType&gt; target2 = gson.fromJson(json, listType);
  * </pre>
  *
@@ -423,7 +423,7 @@ public final class Gson {
    * <pre>{@code
    * StatsTypeAdapterFactory stats = new StatsTypeAdapterFactory();
    * Gson gson = new GsonBuilder().registerTypeAdapterFactory(stats).create();
-   * // Call gson.toJson() and fromJson methods on objects
+   * Call gson.toJson() and fromJson methods on objects
    * System.out.println("Num JSON reads: " + stats.numReads);
    * System.out.println("Num JSON writes: " + stats.numWrites);
    * }</pre>
@@ -1040,7 +1040,7 @@ public final class Gson {
    * Strictness#LENIENT} mode.<br>
    * Note that in all cases the old strictness setting of the reader will be restored when this
    * method returns.
-   * // TODO(inder): Figure out whether it is indeed right to rethrow this as JsonSyntaxException
+   * TODO(inder): Figure out whether it is indeed right to rethrow this as JsonSyntaxException
    * @param <T> the type of the desired object
    * @param reader the reader whose next JSON value should be deserialized
    * @param typeOfT The specific genericized type of src. You should create an anonymous subclass of
