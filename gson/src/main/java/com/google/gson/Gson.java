@@ -312,7 +312,8 @@ public final class Gson {
    * the same type this method may return different {@code TypeAdapter} instances. However, that
    * should normally not be an issue because {@code TypeAdapter} implementations are supposed to be
    * stateless.
-   *
+   * The key and value type parameters always agree
+   * Replace future adapter with actual adapter
    * @throws IllegalArgumentException if this Gson instance cannot serialize and deserialize {@code
    *     type}.
    */
@@ -332,7 +333,7 @@ public final class Gson {
       threadLocalAdapterResults.set(threadCalls);
       isInitialAdapterRequest = true;
     } else {
-      // the key and value type parameters always agree
+      
       @SuppressWarnings("unchecked")
       TypeAdapter<T> ongoingCall = (TypeAdapter<T>) threadCalls.get(type);
       if (ongoingCall != null) {
@@ -349,7 +350,6 @@ public final class Gson {
         candidate = factory.create(this, type);
         if (candidate != null) {
           call.setDelegate(candidate);
-          // Replace future adapter with actual adapter
           threadCalls.put(type, candidate);
           break;
         }
@@ -434,7 +434,7 @@ public final class Gson {
    * expect to reply from this call. Note that since you can not override the type adapter factories
    * for some types, see {@link GsonBuilder#registerTypeAdapter(Type, Object)}, our stats factory
    * will not count the number of instances of those types that will be read or written.
-   *
+   * Probably a factory from @JsonAdapter on a field
    * <p>If {@code skipPast} is a factory which has neither been registered on the {@link
    * GsonBuilder} nor specified with the {@link JsonAdapter @JsonAdapter} annotation on a class,
    * then this method behaves as if {@link #getAdapter(TypeToken)} had been called. This also means
@@ -474,7 +474,7 @@ public final class Gson {
     if (skipPastFound) {
       throw new IllegalArgumentException("GSON cannot serialize or deserialize " + type);
     } else {
-      // Probably a factory from @JsonAdapter on a field
+      
       return getAdapter(type);
     }
   }
@@ -638,7 +638,7 @@ public final class Gson {
    * <p>The 'HTML-safe' and 'serialize {@code null}' settings of this {@code Gson} instance
    * (configured by the {@link GsonBuilder}) are applied, and the original settings of the writer
    * are restored once this method returns.
-   *
+   * For backward compatibility change to LENIENT if writer has default strictness LEGACY_STRICT
    * @param src the object for which JSON representation is to be created
    * @param typeOfSrc the type of the object to be written
    * @param writer Writer to which the JSON representation of src needs to be written
@@ -652,7 +652,6 @@ public final class Gson {
     if (this.strictness != null) {
       writer.setStrictness(this.strictness);
     } else if (writer.getStrictness() == Strictness.LEGACY_STRICT) {
-      // For backward compatibility change to LENIENT if writer has default strictness LEGACY_STRICT
       writer.setStrictness(Strictness.LENIENT);
     }
 
@@ -706,24 +705,24 @@ public final class Gson {
   }
 
   /**
-   * Writes the JSON for {@code jsonElement} to {@code writer}.
-   *
-   * <p>If the {@code Gson} instance has an {@linkplain GsonBuilder#setStrictness(Strictness)
-   * explicit strictness setting}, this setting will be used for writing the JSON regardless of the
-   * {@linkplain JsonWriter#getStrictness() strictness} of the provided {@link JsonWriter}. For
-   * legacy reasons, if the {@code Gson} instance has no explicit strictness setting and the writer
-   * does not have the strictness {@link Strictness#STRICT}, the JSON will be written in {@link
-   * Strictness#LENIENT} mode.<br>
+   * Writes the JSON for jsonElement to writer.
+   * If the Gson instance has an explicit strictness setting, this setting will be used for writing
+   * the JSON regardless of the strictness of the provided JsonWriter. For legacy reasons, if the
+   * Gson instance has no explicit strictness setting and the writer does not have the strictness
+   * STRICT, the JSON will be written in LENIENT mode.
    * Note that in all cases the old strictness setting of the writer will be restored when this
    * method returns.
    *
-   * <p>The 'HTML-safe' and 'serialize {@code null}' settings of this {@code Gson} instance
-   * (configured by the {@link GsonBuilder}) are applied, and the original settings of the writer
-   * are restored once this method returns.
+   * The 'HTML-safe' and 'serialize null' settings of this Gson instance (configured by the
+   * GsonBuilder) are applied, and the original settings of the writer are restored once this
+   * method returns.
    *
-   * @param jsonElement the JSON element to be written
-   * @param writer the JSON writer to which the provided element will be written
-   * @throws JsonIOException if there was a problem writing to the writer
+   * Parameters:
+   * - jsonElement: the JSON element to be written
+   * - writer: the JSON writer to which the provided element will be written
+   *
+   * Throws:
+   * - JsonIOException: if there was a problem writing to the writer
    */
   public void toJson(JsonElement jsonElement, JsonWriter writer) throws JsonIOException {
     Strictness oldStrictness = writer.getStrictness();
@@ -736,7 +735,6 @@ public final class Gson {
     if (this.strictness != null) {
       writer.setStrictness(this.strictness);
     } else if (writer.getStrictness() == Strictness.LEGACY_STRICT) {
-      // For backward compatibility change to LENIENT if writer has default strictness LEGACY_STRICT
       writer.setStrictness(Strictness.LENIENT);
     }
 
@@ -1042,7 +1040,7 @@ public final class Gson {
    * Strictness#LENIENT} mode.<br>
    * Note that in all cases the old strictness setting of the reader will be restored when this
    * method returns.
-   *
+   * // TODO(inder): Figure out whether it is indeed right to rethrow this as JsonSyntaxException
    * @param <T> the type of the desired object
    * @param reader the reader whose next JSON value should be deserialized
    * @param typeOfT The specific genericized type of src. You should create an anonymous subclass of
@@ -1050,8 +1048,11 @@ public final class Gson {
    *     for {@code Collection<Foo>}, you should use:
    *     <pre>
    * new TypeToken&lt;Collection&lt;Foo&gt;&gt;(){}
-   * </pre>
    *
+   * For compatibility with JSON 1.5 and earlier, we return null for empty
+   * documents instead of throwing.
+   * </pre>
+   * For backward compatibility change to LENIENT if reader has default strictness LEGACY_STRICT
    * @return an object of type T from the JsonReader. Returns {@code null} if {@code reader} is at
    *     EOF.
    * @throws JsonIOException if there was a problem reading from the JsonReader
@@ -1069,7 +1070,7 @@ public final class Gson {
     if (this.strictness != null) {
       reader.setStrictness(this.strictness);
     } else if (reader.getStrictness() == Strictness.LEGACY_STRICT) {
-      // For backward compatibility change to LENIENT if reader has default strictness LEGACY_STRICT
+      
       reader.setStrictness(Strictness.LENIENT);
     }
 
@@ -1091,10 +1092,7 @@ public final class Gson {
       }
       return object;
     } catch (EOFException e) {
-      /*
-       * For compatibility with JSON 1.5 and earlier, we return null for empty
-       * documents instead of throwing.
-       */
+      
       if (isEmpty) {
         return null;
       }
@@ -1102,7 +1100,7 @@ public final class Gson {
     } catch (IllegalStateException e) {
       throw new JsonSyntaxException(e);
     } catch (IOException e) {
-      // TODO(inder): Figure out whether it is indeed right to rethrow this as JsonSyntaxException
+      
       throw new JsonSyntaxException(e);
     } catch (AssertionError e) {
       throw new AssertionError(
@@ -1223,12 +1221,21 @@ public final class Gson {
       delegate = typeAdapter;
     }
 
+    /**
+     * Returns the delegate TypeAdapter for this instance.
+     * 
+     * This method ensures that the delegate has been properly initialized before use.
+     * The delegate may be null if the adapter is accessed from another thread or if it is
+     * used for serialization/deserialization directly within the TypeAdapterFactory that
+     * requested it, indicating a cyclic dependency issue.
+     * 
+     * @return the delegate TypeAdapter
+     * @throws IllegalStateException if the adapter for a type with cyclic dependency has been
+     *         used before the dependency has been resolved
+     */
     private TypeAdapter<T> delegate() {
       TypeAdapter<T> delegate = this.delegate;
       if (delegate == null) {
-        // Can occur when adapter is leaked to other thread or when adapter is used for
-        // (de-)serialization
-        // directly within the TypeAdapterFactory which requested it
         throw new IllegalStateException(
             "Adapter for type with cyclic dependency has been used"
                 + " before dependency has been resolved");
