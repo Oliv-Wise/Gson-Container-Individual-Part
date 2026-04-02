@@ -43,6 +43,7 @@ import java.util.Properties;
  */
 public final class GsonTypes {
   static final Type[] EMPTY_TYPE_ARRAY = new Type[] {};
+  private static final int BOUND_LENGTH = 1;
 
   private GsonTypes() {
     throw new UnsupportedOperationException();
@@ -419,14 +420,14 @@ public final class GsonTypes {
         Type[] originalLowerBound = original.getLowerBounds();
         Type[] originalUpperBound = original.getUpperBounds();
 
-        if (originalLowerBound.length == 1) {
+        if (originalLowerBound.length == BOUND_LENGTH) {
           Type lowerBound =
               resolve(context, contextRawType, originalLowerBound[0], visitedTypeVariables);
           if (lowerBound != originalLowerBound[0]) {
             toResolve = supertypeOf(lowerBound);
             break;
           }
-        } else if (originalUpperBound.length == 1) {
+        } else if (originalUpperBound.length == BOUND_LENGTH) {
           Type upperBound =
               resolve(context, contextRawType, originalUpperBound[0], visitedTypeVariables);
           if (upperBound != originalUpperBound[0]) {
@@ -511,6 +512,8 @@ public final class GsonTypes {
   // our way to ensure that the Type in question is either Class (which is serializable) or one of
   // the nested Type implementations here (which are also serializable).
   private static final class ParameterizedTypeImpl implements ParameterizedType, Serializable {
+    private static final long serialVersionUID = 0;
+    private static final int INITIAL_CAPACITY = 30;
     @SuppressWarnings("serial")
     private final Type ownerType;
 
@@ -574,7 +577,7 @@ public final class GsonTypes {
         return typeToString(rawType);
       }
 
-      StringBuilder stringBuilder = new StringBuilder(30 * (length + 1));
+      StringBuilder stringBuilder = new StringBuilder(INITIAL_CAPACITY * (length + 1));
       stringBuilder
           .append(typeToString(rawType))
           .append("<")
@@ -585,7 +588,7 @@ public final class GsonTypes {
       return stringBuilder.append(">").toString();
     }
 
-    private static final long serialVersionUID = 0;
+    
   }
 
   private static final class GenericArrayTypeImpl implements GenericArrayType, Serializable {
@@ -627,6 +630,7 @@ public final class GsonTypes {
    * be Object.class.
    */
   private static final class WildcardTypeImpl implements WildcardType, Serializable {
+    private static final int HASH_NUMBER_TO_ADD = 31;
     @SuppressWarnings("serial")
     private final Type upperBound;
 
@@ -677,7 +681,7 @@ public final class GsonTypes {
     @Override
     public int hashCode() {
       // this equals Arrays.hashCode(getLowerBounds()) ^ Arrays.hashCode(getUpperBounds());
-      return (lowerBound != null ? 31 + lowerBound.hashCode() : 1) ^ (31 + upperBound.hashCode());
+      return (lowerBound != null ? HASH_NUMBER_TO_ADD + lowerBound.hashCode() : 1) ^ (HASH_NUMBER_TO_ADD + upperBound.hashCode());
     }
 
     @Override
