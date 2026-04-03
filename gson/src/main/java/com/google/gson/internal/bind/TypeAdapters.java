@@ -278,68 +278,6 @@ public final class TypeAdapters {
   }
 }
   
-  /*private static class FloatAdapter extends TypeAdapter<Number> {
-    private final boolean strict;
-
-    FloatAdapter(boolean strict) {
-      this.strict = strict;
-    }
-
-    @Override
-    public Float read(JsonReader in) throws IOException {
-      if (in.peek() == JsonToken.NULL) {
-        in.nextNull();
-        return null;
-      }
-      return (float) in.nextDouble();
-    }
-
-    @Override
-    public void write(JsonWriter out, Number value) throws IOException {
-      if (value == null) {
-        out.nullValue();
-        return;
-      }
-      float floatValue = value.floatValue();
-      if (strict) {
-        checkValidFloatingPoint(floatValue);
-      }
-      // For backward compatibility don't call `JsonWriter.value(float)` because that method has
-      // been newly added and not all custom JsonWriter implementations might override it yet
-      Number floatNumber = value instanceof Float ? value : floatValue;
-      out.value(floatNumber);
-    }
-  }*/
-
-  /*private static class DoubleAdapter extends TypeAdapter<Number> {
-    private final boolean strict;
-
-    DoubleAdapter(boolean strict) {
-      this.strict = strict;
-    }
-
-    @Override
-    public Double read(JsonReader in) throws IOException {
-      if (in.peek() == JsonToken.NULL) {
-        in.nextNull();
-        return null;
-      }
-      return in.nextDouble();
-    }
-
-    @Override
-    public void write(JsonWriter out, Number value) throws IOException {
-      if (value == null) {
-        out.nullValue();
-        return;
-      }
-      double doubleValue = value.doubleValue();
-      if (strict) {
-        checkValidFloatingPoint(doubleValue);
-      }
-      out.value(doubleValue);
-    }
-  }*/
 
   private static void checkValidFloatingPoint(double value) {
     if (Double.isNaN(value) || Double.isInfinite(value)) {
