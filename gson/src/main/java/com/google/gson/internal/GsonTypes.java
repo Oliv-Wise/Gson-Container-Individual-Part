@@ -351,7 +351,7 @@ public final class GsonTypes {
       Type toResolve,
       Map<TypeVariable<?>, Type> visitedTypeVariables) {
     // this implementation is made a little more complicated in an attempt to avoid object-creation
-    TypeVariable<?> resolving = null;
+    TypeVariable<?> currentlyResolvingTypeVariable = null;
     while (true) {
       if (toResolve instanceof TypeVariable) {
         TypeVariable<?> typeVariable = (TypeVariable<?>) toResolve;
@@ -363,8 +363,8 @@ public final class GsonTypes {
 
         // Insert a placeholder to mark the fact that we are in the process of resolving this type
         visitedTypeVariables.put(typeVariable, Void.TYPE);
-        if (resolving == null) {
-          resolving = typeVariable;
+        if (currentlyResolvingTypeVariable == null) {
+          currentlyResolvingTypeVariable = typeVariable;
         }
 
         toResolve = resolveTypeVariable(context, contextRawType, typeVariable);
@@ -394,43 +394,43 @@ public final class GsonTypes {
         Type newOwnerType = resolve(context, contextRawType, ownerType, visitedTypeVariables);
         boolean ownerChanged = !equal(newOwnerType, ownerType);
 
-        Type[] args = original.getActualTypeArguments();
+        Type[] typeArguments = original.getActualTypeArguments();
         boolean argsChanged = false;
-        for (int t = 0, length = args.length; t < length; t++) {
+        for (int index = 0, length = typeArguments.length; index < length; index++) {
           Type resolvedTypeArgument =
-              resolve(context, contextRawType, args[t], visitedTypeVariables);
-          if (!equal(resolvedTypeArgument, args[t])) {
+              resolve(context, contextRawType, typeArguments[index], visitedTypeVariables);
+          if (!equal(resolvedTypeArgument, typeArguments[index])) {
             if (!argsChanged) {
-              args = args.clone();
+              typeArguments = typeArguments.clone();
               argsChanged = true;
             }
-            args[t] = resolvedTypeArgument;
+            typeArguments[index] = resolvedTypeArgument;
           }
         }
 
         toResolve =
             ownerChanged || argsChanged
                 ? newParameterizedTypeWithOwner(
-                    newOwnerType, (Class<?>) original.getRawType(), args)
+                    newOwnerType, (Class<?>) original.getRawType(), typeArguments)
                 : original;
         break;
 
       } else if (toResolve instanceof WildcardType) {
         WildcardType original = (WildcardType) toResolve;
-        Type[] originalLowerBound = original.getLowerBounds();
-        Type[] originalUpperBound = original.getUpperBounds();
+        Type[] originalLowerBounds = original.getLowerBounds();
+        Type[] originalUpperBounds = original.getUpperBounds();
 
-        if (originalLowerBound.length == BOUND_LENGTH) {
+        if (originalLowerBounds.length == BOUND_LENGTH) {
           Type lowerBound =
-              resolve(context, contextRawType, originalLowerBound[0], visitedTypeVariables);
-          if (lowerBound != originalLowerBound[0]) {
+              resolve(context, contextRawType, originalLowerBounds[0], visitedTypeVariables);
+          if (lowerBound != originalLowerBounds[0]) {
             toResolve = supertypeOf(lowerBound);
             break;
           }
-        } else if (originalUpperBound.length == BOUND_LENGTH) {
+        } else if (originalUpperBounds.length == BOUND_LENGTH) {
           Type upperBound =
-              resolve(context, contextRawType, originalUpperBound[0], visitedTypeVariables);
-          if (upperBound != originalUpperBound[0]) {
+              resolve(context, contextRawType, originalUpperBounds[0], visitedTypeVariables);
+          if (upperBound != originalUpperBounds[0]) {
             toResolve = subtypeOf(upperBound);
             break;
           }
@@ -442,9 +442,8 @@ public final class GsonTypes {
         break;
       }
     }
-    // ensure that any in-process resolution gets updated with the final result
-    if (resolving != null) {
-      visitedTypeVariables.put(resolving, toResolve);
+    if (currentlyResolvingTypeVariable != null) {
+      visitedTypeVariables.put(currentlyResolvingTypeVariable, toResolve);
     }
     return toResolve;
   }
